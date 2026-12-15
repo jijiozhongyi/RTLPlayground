@@ -1,0 +1,36 @@
+name: Build RY-8GT-1SX firmware
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config bison flex libboost-dev patch bzip2 curl jq python-is-python3 libjson-c-dev zlib1g-dev
+      - uses: actions/cache@v4
+        with:
+          path: toolchain
+          key: sdcc-ubuntu-24.04-${{ hashFiles('sdcc/*') }}
+      - name: Build RUIYING_RY_8GT_1SX
+        run: |
+          mkdir -p output/release
+          target=RUIYING_RY_8GT_1SX
+          rev="${GITHUB_SHA:0:12}"
+          image="output/release/rtlplayground-${rev}-${target}.bin"
+          make -j"$(nproc)" CI=1 DEBUG= HEALTH= MACHINE="$target" OUTPUT="$image"
+          ls -l "$image"
+          sha256sum "$image"
+          echo "size=$(stat -c %s "$image")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtlplayground-RY-8GT-1SX
+          path: output/release/*.bin
+          if-no-files-found: error
