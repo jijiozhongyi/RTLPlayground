@@ -92,6 +92,11 @@
     "pcb": "S600W_4GT_2XGT_SE"
   },
   {
+    "machine": "HASIVO_S600W_4GT_1SX_1XGT",
+    "friendly_name": "Hasivo S600W-4GT-1SX_1XGT",
+    "pcb": "S600P-4G-1XTG-1SX"
+  },
+  {
     "machine": "HASIVO_S600WP_4GT_2XGT_SE",
     "friendly_name": "Hasivo S600WP-4GT-2XGT-SE",
     "pcb": "RTL_4GT_2XGT_SE_V1_01"
@@ -289,6 +294,11 @@
     "pcb": "MERCURY_SE106"
   },
   {
+    "machine": "MERCURY_SE106_NY214010955",
+    "friendly_name": "Mercury SE106 NY214010955",
+    "pcb": "MERCURY_SE106_NY214010955"
+  },
+  {
     "machine": "MERCURY_SE106_V2",
     "friendly_name": "Mercury SE106 V2.0",
     "pcb": "2088500793"
@@ -297,6 +307,11 @@
     "machine": "MERCURY_SE106P",
     "friendly_name": "Mercury SE106P",
     "pcb": "MERCURY_SE106"
+  },
+  {
+    "machine": "MERCURY_SE106P_PRO",
+    "friendly_name": "Mercury SE106P Pro",
+    "pcb": "SE106P_PRO_2088501834"
   },
   {
     "machine": "MERCURY_SE106_PRO_V1_0",
@@ -322,6 +337,11 @@
     "machine": "MOKERLINK_2G040210GSM",
     "friendly_name": "MokerLink 2G040210GSM",
     "pcb": "2M_PCB43_V1_1"
+  },
+  {
+    "machine": "MOKERLINK_2G04210GSMX",
+    "friendly_name": "MokerLink 2G04210GSMX",
+    "pcb": "S600P-4G-1XTG-1SX"
   },
   {
     "machine": "MOKERLINK_2G05110GS",
@@ -580,5 +600,10 @@
     "machine": "TP_LINK_TL_SG108S_M2",
     "friendly_name": "TP-Link TL-SG108S-M2",
     "pcb": "2000000873"
+  },
+  {
+    "machine": "KuWFi_HG0801XG_P",
+    "friendly_name": "KuWfi HG0801XG-P",
+    "pcb": "HG0801XG_V1_1"
   }
 ]

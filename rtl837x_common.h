@@ -63,6 +63,7 @@ extern __xdata uint8_t sbuf[SBUF_SIZE];
 #define ERR_TOO_MANY_ARGUMENTS	1
 #define ERR_CMD_TOO_LONG	2
 #define ERR_INVALID_ARGUMENT	3
+#define ERR_VLAN_TIMEOUT	4
 
 // For RX data, a propriatary RTL FRAME is inserted. Instead of 0x0800 for IPv4,
 // the RTL_FRAME_TAG_ID is used as part of an 8-byte tag. When VLAN is activated,
@@ -205,7 +206,6 @@ void tcpip_output(void);
 void tcpip_output_vlan(__xdata uint8_t *buffer, uint16_t len, uint16_t vlan);
 uint8_t read_flash(uint8_t bank, __code const uint8_t *addr);
 void get_random_32(void);
-void read_reg_timer(__xdata uint32_t * tmr);
 bool gpio_pin_test(uint8_t pin);
 void set_sys_led_state(uint8_t state);
 void sds_read(uint8_t sds_id, uint8_t page, uint8_t reg);

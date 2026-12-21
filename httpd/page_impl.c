@@ -42,6 +42,8 @@ extern __xdata struct dhcp_state dhcp_state;
 extern __code const uint8_t * __code const hex;
 extern __xdata uip_ipaddr_t uip_hostaddr, uip_draddr, uip_netmask;
 
+extern __xdata uint32_t second_counter;
+
 extern __xdata uint8_t sfr_data[4];
 extern __xdata uint8_t sfp_pins_last;
 extern __xdata uint8_t vlan_names[VLAN_NAMES_SIZE];
@@ -286,7 +288,10 @@ void send_basic_info(void)
 	str_code_to_html("\"," JSONQUOTE("build_date") ":\"");
 	str_code_to_html(BUILD_DATE);
 	str_code_to_html("\"," JSONQUOTE("uptime") ":\"0x");
-	reg_to_html_long(RTL837X_REG_SEC_COUNTER);
+	byte_to_html(second_counter >> 24);
+	byte_to_html((second_counter >> 16) & 0xff);
+	byte_to_html((second_counter >> 8) & 0xff);
+	byte_to_html(second_counter & 0xff);
 	str_code_to_html("\"," JSONQUOTE("hw_ver") ":\"");
 	str_code_to_html(machine.machine_name);
 	str_code_to_html("\"," JSONQUOTE("pcb_ver") ":\"");
@@ -345,11 +350,24 @@ void send_basic_info(void)
 	str_code_to_html("]}");
 }
 
+static void vlan_table_unavailable(void)
+{
+	slen = strtox(outbuf, "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n"
+			     "Content-Type: text/plain\r\n\r\nVLAN table read timed out\n");
+}
+
 void send_vlan(uint16_t vlan)
 {
+	if (vlan_get(vlan)) {
+		vlan_table_unavailable();
+		return;
+	}
+	if (!(sfr_data[0] & 0x02)) {
+		slen = strtox(outbuf, "HTTP/1.1 404 Not Found\r\nConnection: close\r\n"
+				     "Content-Type: text/plain\r\n\r\nVLAN does not exist\n");
+		return;
+	}
 	slen = strtox(outbuf, HTTP_RESPONSE_JSON);
-	dbg_string("sending VLAN\n");
-	vlan_get(vlan);
 	str_code_to_html("{" JSONQUOTE("untagged_members") ":[");
 
 	uint32_t m = ((uint32_t)sfr_data[0] << 24) |
@@ -526,7 +544,7 @@ void send_l2(uint16_t idx)
 		uint8_t port = 0;
 		uint8_t lag;
 		reg_read_m(RTL837x_TBL_DATA_0);
-		REG_WRITE(RTL837x_TBL_DATA_0, sfr_data[0], sfr_data[1] & 0xfc, sfr_data[2] | (TBL_LUTREAD_NEXT_L2UC << 6), sfr_data[3]);
+		REG_WRITE(RTL837x_TBL_DATA_0, sfr_data[0], sfr_data[1] & 0xf8, sfr_data[2] | (TBL_LUTREAD_NEXT_L2UC << 6), sfr_data[3]);
 
 		REG_WRITE(RTL837X_TBL_CTRL, entry >> 8, entry, TBL_L2_UNICAST, TBL_EXECUTE);
 		do {
@@ -1264,7 +1282,10 @@ void send_vlanlist(void)
 	str_code_to_html("," JSONQUOTE("vlan") ":[");
 
 	for (i = 1; i < 4095; i++) {
-		vlan_get(i);
+		if (vlan_get(i)) {
+			vlan_table_unavailable();
+			return;
+		}
 		if (!(sfr_data[0] & 0x02)) /* bit 1: VLAN table entry valid */
 			continue;
 

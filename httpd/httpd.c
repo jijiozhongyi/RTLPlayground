@@ -28,6 +28,7 @@ __xdata uint16_t session_timeout = SESSION_TIMEOUT_DEFAULT;
 #pragma codeseg BANK1
 #pragma constseg BANK1
 
+extern __xdata uint32_t second_counter;
 extern volatile __xdata uint8_t sfr_data[4];
 extern __xdata uint8_t cmd_capture;	/* owned by rtlplayground.c, see write_char_no_syslog() */
 extern __code const uint8_t * __code const hex;
@@ -143,7 +144,7 @@ bool is_word(__xdata uint8_t *xdata_str_p, __code const uint8_t * __xdata code_s
 		c = *code_str_p++;
 
 		if (c == NUL) {
-			if (u != NUL && u != ' ' && u != '\t' && u != ':' && u != '?' && u != '=' && u != '\n' && u != '\r')
+			if (u != NUL && u != ' ' && u != '\t' && u != ':' && u != ';' && u != '?' && u != '=' && u != '\n' && u != '\r')
 				return false;
 			return true;
 		}
@@ -236,10 +237,10 @@ uint8_t parse_short(__xdata uint8_t *p)
 }
 
 
-/* ACL pages use bounded, complete decimal parameters. Do not let an absent
+/* Configuration pages use bounded, complete decimal parameters. Do not let an absent
  * query read past the request path or a large number wrap into a valid index. */
-static bool acl_query(__xdata uint8_t *p, __code const char * __xdata prefix,
-		      __xdata uint8_t min, __xdata uint8_t max)
+static bool number_query(__xdata uint8_t *p, __code const char * __xdata prefix,
+		      __xdata uint8_t min, __xdata uint16_t max)
 {
 	uint8_t digit;
 
@@ -348,7 +349,7 @@ __xdata uint8_t *scan_header(__xdata uint8_t * __xdata p)
 		boundary[i + 4] = 0;
 	}
 
-	read_reg_timer(&now);
+	now = second_counter;
 
 	if (session)
 		session_check();
@@ -653,13 +654,11 @@ static void run_cmd_body(__xdata uint8_t *body)
 	 * Only on success: a silent failure must not answer with "OK". */
 	if (err_status == ERR_OK && slen == hdr_len)
 		slen += strtox(outbuf + slen, "OK\n");
-	/* On a parse error keep what the parser printed, because that text
-	 * is the explanation, and only restate the status. "400 NO" is as
-	 * long as "200 OK", so the header does not have to be rebuilt. */
+	/* Keep the command output and replace the same-length status. */
 	if (err_status != ERR_OK) {
-		outbuf[9] = '4';
+		outbuf[9] = err_status == ERR_VLAN_TIMEOUT ? '5' : '4';
 		outbuf[10] = '0';
-		outbuf[11] = '0';
+		outbuf[11] = err_status == ERR_VLAN_TIMEOUT ? '3' : '0';
 		outbuf[13] = 'N';
 		outbuf[14] = 'O';
 	}
@@ -670,7 +669,7 @@ static void run_login_body(__xdata uint8_t *body)
 {
 	if (strstart(body, "pwd=") && is_url_word_x(body + 4, passwd)) {
 		dbg_string("Password accepted!\n");
-		read_reg_timer(&now);
+		now = second_counter;
 		slen = strtox(outbuf, "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: index.html\r\n" \
 				      "Set-Cookie: session=");
 		session_new();
@@ -1062,8 +1061,9 @@ newdata:
 			} else if (!strcmp(q, "/information.json")) {
 				send_basic_info();
 			} else if (!strcmp(q, "/vlan.json")) {
-				parse_short(q + 15);
-				send_vlan(short_parsed);
+				if (number_query(query_args, "vid=", 1, 4094))
+					send_vlan(short_parsed);
+				else send_bad_request();
 			} else if (is_word(q, "/counters.json")) {
 				uint8_t cport = q[20] - '0';
 				if (send_counters(cport))
@@ -1085,15 +1085,15 @@ newdata:
 			} else if (!strcmp(q, "/acl.json")) {
 				send_acl();
 			} else if (is_word(q, "/aclrule.json")) {
-				if (acl_query(query_args, "idx=", 1, 64))
+				if (number_query(query_args, "idx=", 1, 64))
 					send_acl_rules(short_parsed);
 				else send_bad_request();
 			} else if (is_word(q, "/aclrange.json")) {
-				if (acl_query(query_args, "kind=", 0, 2))
+				if (number_query(query_args, "kind=", 0, 2))
 					send_acl_ranges(short_parsed);
 				else send_bad_request();
 			} else if (is_word(q, "/aclmeter.json")) {
-				if (acl_query(query_args, "idx=", 0, 63))
+				if (number_query(query_args, "idx=", 0, 63))
 					send_acl_meters(short_parsed);
 				else send_bad_request();
 			} else if (!strcmp(q, "/aclfield.json")) {

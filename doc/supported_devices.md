@@ -49,10 +49,12 @@ The following devices have been tested and are fully working:
 | keepLINK | KP-9000-9XHP-X  | No      | [2M-PCB51-ML-V1.1](devices/2M-PCB51-ML-V1.1.md)                                       | 4M    | 8 + 1 |
 | keepLINK | KP-9000-9XHPML-X | Yes    | [2M-PCB51-ML-V1.1](devices/2M-PCB51-ML-V1.1.md)                                       | 2M    | 8 + 1 |
 | keepLINK | KP-9000-9XHPML-X | Yes    | [2M-PCB51-ML-V1.2](devices/2M-PCB51-ML-V1.2.md)                                       | 2M    | 8 + 1 |
+| KuWfi    | KuWFi-HG0801XG-P | No     | [HG0801XG_V1_1](devices/HG0801XG-V1.1.md)                                             | 1M    | 8 + 1 |
 | LIANGUO  | HYWS-SGT0108S   | No      | [2G5F_20G_V1.01](devices/2G5F_20G_V1.01.md)                                           | 0.5M  | 8 + 1 |
 | LIANGUO  | SWTG024AS       | No      | [PCB-SWTG024AS-V2.0-17452](devices/PCB-SWTG024AS-V2.0-17452.md)                       | 0.5M  | 4 + 2 |
 | LIANGUO  | ZX-SWTGW215AS   | Yes     | [PCB-SWTG115AS-V2.0 / PCB-SWTG115AS-V2.1](devices/PCB-SWTG115AS-V2.0-16030.md)        | 2M    | 5 + 1 |
 | Mercury  | SE106 Pro       | Yes     | [2088501190 (V1.0)](devices/2088501190.md)                                            | 4M    | 4 + 2 |
+| Mercury  | SE106P Pro      | Yes     | [2088501834](devices/MERCURY_SE106P_PRO.md)                                           | 4M    | 5 + 1 |
 | Mercusys | MS108GS-M2      | No      | [2030501262](devices/2030501262.md)                                                   | 2M    | 8 + 0 |
 | MokerLink| 2G040210GSM     | Yes     | [2M-PCB43-V1.1](devices/2M-PCB43-V1.1.md)                                             |       | 4 + 2 |
 | MokerLink| 2G08110GSN      | No      | [PCB-SWTG018AS-A V2.0.1_19649](devices/PCB-SWTG018AS-A-V2.0.1_19649.md)               | 0.5M  | 8 + 1 |
@@ -123,6 +125,7 @@ Experimental PR #561 profiles and validation status: [Lianguo and SEEKER](adapte
 
 Build-verified board profiles awaiting hardware testing
 
+- [Mercury SE106 (NY214010955)](devices/MERCURY_SE106_NY214010955.md)
 - [Mercury SE106 V2.0](devices/2088500793.md)
 - [Mercury SE106P 1.0.0 R](devices/MERCURY_SE106P.md)
 - [Ruiying RY-5GT-1SX-POE (5GT1SX V1.1)](devices/FG-5GT-1SX_V1.1.md#ry-5gt-1sx-poe)
